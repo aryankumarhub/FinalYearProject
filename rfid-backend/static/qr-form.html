@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Inventory Declaration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #09090b;
+  --surface:  #18181b;
+  --surface-2:#27272a;
+  --border:   #3f3f46;
+  --text:     #fafafa;
+  --text-2:   #a1a1aa;
+  --text-3:   #71717a;
+  --accent:   #6366f1;
+  --green:    #22c55e;
+  --green-bg: rgba(34,197,94,.12);
+  --red:      #ef4444;
+  --red-bg:   rgba(239,68,68,.12);
+  --r:        10px;
+  --r-sm:     6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; background: var(--bg); }
+body {
+  min-height: 100%; font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px; color: var(--text); background: var(--bg);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; padding: 24px 16px 40px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Card */
+.card {
+  width: 100%; max-width: 420px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,.4);
+}
+
+/* Header */
+.card-top {
+  padding: 20px 20px 18px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #1e1e2e 100%);
+  border-bottom: 1px solid var(--border);
+}
+.box-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(99,102,241,.2); border: 1px solid rgba(99,102,241,.4);
+  color: #a5b4fc; border-radius: 999px; font-size: 12px; font-weight: 600;
+  padding: 3px 10px; margin-bottom: 10px; letter-spacing: .04em;
+}
+.card-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.card-sub   { font-size: 13px; color: var(--text-2); }
+
+/* Session info */
+.session-info {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  font-size: 12px; color: var(--text-3);
+}
+.session-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%  { box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
+  70% { box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+.session-id { font-family: 'SF Mono', monospace; font-size: 11px; color: var(--text-2); }
+
+/* Form */
+form { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.label-hint { font-size: 11px; color: var(--text-3); font-weight: 400; }
+
+input[type="number"], select, input[type="text"] {
+  width: 100%; height: 44px; padding: 0 14px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text); font-size: 16px;
+  font-family: 'Inter', sans-serif; outline: none;
+  transition: border-color .15s ease;
+  -webkit-appearance: none; appearance: none;
+}
+input[type="number"]:focus, select:focus, input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+}
+input[type="number"]::placeholder, input[type="text"]::placeholder { color: var(--text-3); }
+select option { background: var(--surface-2); }
+
+/* Qty input big style */
+.qty-wrap { position: relative; }
+.qty-input {
+  font-size: 20px !important; font-weight: 700 !important;
+  text-align: center; padding: 0 48px !important;
+  font-variant-numeric: tabular-nums;
+}
+.qty-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  background: var(--border); color: var(--text-2); font-size: 20px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; transition: background .15s;
+  font-family: monospace;
+}
+.qty-btn:hover { background: var(--text-3); color: var(--text); }
+.qty-btn.minus { left: 6px; }
+.qty-btn.plus  { right: 6px; }
+
+/* Purpose options */
+.purpose-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.chip {
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--border); color: var(--text-2); cursor: pointer;
+  background: var(--surface-2); transition: all .15s ease;
+}
+.chip:hover  { border-color: var(--accent); color: var(--text); }
+.chip.active { background: rgba(99,102,241,.15); border-color: var(--accent); color: #a5b4fc; }
+
+/* Submit */
+.btn-submit {
+  width: 100%; height: 48px; border-radius: var(--r-sm);
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 600;
+  border: none; cursor: pointer; font-family: 'Inter', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background .15s, transform .1s, opacity .15s;
+  margin-top: 4px;
+}
+.btn-submit:hover:not(:disabled) { background: #4f46e5; }
+.btn-submit:active:not(:disabled){ transform: scale(.98); }
+.btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Spinner */
+.spinner {
+  width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Result states */
+#result { display: none; padding: 20px; }
+.result-icon {
+  width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+}
+.result-icon.success { background: var(--green-bg); }
+.result-icon.error   { background: var(--red-bg); }
+.result-title {
+  font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 8px;
+}
+.result-title.success { color: var(--green); }
+.result-title.error   { color: var(--red); }
+.result-msg { font-size: 14px; color: var(--text-2); text-align: center; line-height: 1.6; margin-bottom: 20px; }
+.result-details {
+  background: var(--surface-2); border-radius: var(--r-sm);
+  padding: 14px 16px; margin-bottom: 20px;
+}
+.result-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 0; font-size: 13px;
+}
+.result-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+.result-row .label { color: var(--text-3); }
+.result-row .value { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.btn-again {
+  width: 100%; height: 44px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 15px; font-weight: 500; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: background .15s, color .15s;
+}
+.btn-again:hover { background: var(--border); color: var(--text); }
+
+/* Error banner */
+.error-banner {
+  display: none; background: var(--red-bg); border: 1px solid rgba(239,68,68,.3);
+  border-radius: var(--r-sm); padding: 10px 14px; font-size: 13px; color: #fca5a5;
+  margin-top: -8px;
+}
+.error-banner.show { display: block; }
+
+/* No session warning */
+.warn-banner {
+  background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3);
+  border-radius: var(--r-sm); padding: 12px 16px; font-size: 13px; color: #fcd34d;
+  margin: 16px 20px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Header -->
+  <div class="card-top">
+    <div class="box-badge">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span id="box-label">Loading…</span>
+    </div>
+    <div class="card-title">Inventory Declaration</div>
+    <div class="card-sub">Record items taken from this box</div>
+  </div>
+
+  <!-- Session -->
+  <div class="session-info" id="session-bar">
+    <span class="session-dot"></span>
+    <span>Session</span>
+    <span class="session-id" id="session-display">—</span>
+  </div>
+
+  <!-- Warnings -->
+  <div id="warn-no-session" class="warn-banner" style="display:none">
+    ⚠ No session ID — make sure you tapped your RFID card first before scanning this QR code.
+  </div>
+
+  <!-- Form -->
+  <form id="decl-form" onsubmit="handleSubmit(event)">
+    <!-- Quantity -->
+    <div class="form-group">
+      <label>
+        Quantity Taken
+        <span class="label-hint">units</span>
+      </label>
+      <div class="qty-wrap">
+        <button type="button" class="qty-btn minus" onclick="adjustQty(-1)">−</button>
+        <input class="qty-input" type="number" id="qty" min="1" max="999" value="1" required inputmode="numeric">
+        <button type="button" class="qty-btn plus" onclick="adjustQty(1)">+</button>
+      </div>
+    </div>
+
+    <!-- Purpose -->
+    <div class="form-group">
+      <label>Purpose <span class="label-hint">select or type</span></label>
+      <div class="purpose-chips" id="purpose-chips">
+        <button type="button" class="chip active" data-value="Maintenance">Maintenance</button>
+        <button type="button" class="chip" data-value="Installation">Installation</button>
+        <button type="button" class="chip" data-value="Repair">Repair</button>
+        <button type="button" class="chip" data-value="Testing">Testing</button>
+        <button type="button" class="chip" data-value="Other">Other</button>
+      </div>
+      <input type="text" id="purpose" value="Maintenance" placeholder="e.g. Maintenance" required autocomplete="off">
+    </div>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <button type="submit" class="btn-submit" id="submit-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Submit Declaration
+    </button>
+  </form>
+
+  <!-- Result -->
+  <div id="result">
+    <div class="result-icon" id="result-icon"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-details" id="result-details" style="display:none"></div>
+    <button class="btn-again" onclick="resetForm()">← Submit another</button>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:8000';  // ← change if needed
+
+// ─── Read URL params ──────────────────────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+const BOX_ID    = params.get('box_id')    || params.get('box') || '';
+const SESSION_ID = params.get('session_id') || params.get('session') || '';
+
+// ─── Init UI from params ──────────────────────────────────────────────────────
+document.getElementById('box-label').textContent = BOX_ID ? `Box ${BOX_ID}` : 'Unknown Box';
+document.title = BOX_ID ? `Box ${BOX_ID} — Inventory` : 'Inventory Declaration';
+
+if (SESSION_ID) {
+  const truncated = SESSION_ID.length > 16 ? SESSION_ID.slice(0, 14) + '…' : SESSION_ID;
+  document.getElementById('session-display').textContent = truncated;
+} else {
+  document.getElementById('warn-no-session').style.display = 'block';
+  document.getElementById('session-bar').style.display = 'none';
+}
+
+// ─── Purpose chips ────────────────────────────────────────────────────────────
+const purposeInput = document.getElementById('purpose');
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    purposeInput.value = chip.dataset.value;
+  });
+});
+purposeInput.addEventListener('input', () => {
+  document.querySelectorAll('.chip').forEach(c =>
+    c.classList.toggle('active', c.dataset.value === purposeInput.value));
+});
+
+// ─── Qty controls ─────────────────────────────────────────────────────────────
+function adjustQty(delta) {
+  const input = document.getElementById('qty');
+  const newVal = Math.max(1, Math.min(999, (parseInt(input.value) || 1) + delta));
+  input.value = newVal;
+}
+
+// ─── Submit ───────────────────────────────────────────────────────────────────
+async function handleSubmit(e) {
+  e.preventDefault();
+  const errBanner = document.getElementById('error-banner');
+  errBanner.classList.remove('show');
+
+  const qty     = parseInt(document.getElementById('qty').value);
+  const purpose = document.getElementById('purpose').value.trim();
+
+  if (!qty || qty < 1) { showError('Please enter a valid quantity.'); return; }
+  if (!purpose)        { showError('Please enter a purpose.'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting…';
+
+  const body = { quantity: qty, purpose };
+  if (SESSION_ID) body.session_id = SESSION_ID;
+  if (BOX_ID)     body.box_id     = BOX_ID;
+
+  try {
+    const data = await apiPost('/inventory-log', body);
+    showSuccess(data, qty, purpose);
+  } catch (err) {
+    showError(err.message);
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Submit Declaration`;
+  }
+}
+
+async function apiPost(path, body) {
+  const res = await fetch(API_BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = { detail: text }; }
+  if (!res.ok) throw new Error(data?.detail || data?.error || data?.message || `Error ${res.status}`);
+  return data;
+}
+
+// ─── Success / error states ───────────────────────────────────────────────────
+function showSuccess(data, qty, purpose) {
+  document.getElementById('decl-form').style.display = 'none';
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = 'block';
+
+  document.getElementById('result-icon').innerHTML = `<span style="color:var(--green)">✓</span>`;
+  document.getElementById('result-icon').className = 'result-icon success';
+  document.getElementById('result-title').textContent = 'Declared Successfully';
+  document.getElementById('result-title').className = 'result-title success';
+  document.getElementById('result-msg').textContent = `${qty} item${qty !== 1 ? 's' : ''} recorded from Box ${BOX_ID || '—'}.`;
+
+  // Details
+  const details = [];
+  if (data.transaction_id || data.id) details.push(['Transaction ID', data.transaction_id || data.id]);
+  details.push(['Quantity', qty]);
+  details.push(['Purpose', purpose]);
+  if (data.remaining_stock != null) details.push(['Remaining Stock', data.remaining_stock + ' units']);
+  if (data.box) details.push(['Box', data.box]);
+
+  const det = document.getElementById('result-details');
+  if (details.length) {
+    det.style.display = 'block';
+    det.innerHTML = details.map(([k, v]) =>
+      `<div class="result-row"><span class="label">${k}</span><span class="value">${v}</span></div>`
+    ).join('');
+  }
+}
+
+function showError(msg) {
+  const errBanner = document.getElementById('error-banner');
+  errBanner.textContent = msg;
+  errBanner.classList.add('show');
+  errBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetForm() {
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('decl-form').style.display = 'flex';
+  document.getElementById('qty').value = '1';
+  document.getElementById('purpose').value = 'Maintenance';
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.value === 'Maintenance'));
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Submit Declaration`;
+  document.getElementById('error-banner').classList.remove('show');
+}
+</script>
+</body>
+</html>

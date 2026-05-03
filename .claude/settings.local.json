@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \":*)",
+      "Bash(psql -U postgres -d rfid_db -c \"\\\\dt\")",
+      "Bash(psql *)",
+      "Bash(curl -s -X POST http://localhost:5000/api/v1/access/request -H 'Content-Type: application/json' -d '{\"rfid_uid\":\"ADMIN001\",\"box_id\":\"A1\",\"timestamp\":\"__CMDSUB_OUTPUT__\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s -X POST http://localhost:5000/api/v1/access/request -H 'Content-Type: application/json' -d '{\"rfid_uid\":\"WORKER001\",\"box_id\":\"A2\",\"timestamp\":\"__CMDSUB_OUTPUT__\"}')",
+      "Bash(curl -s -X POST http://localhost:5000/api/v1/access/request -H 'Content-Type: application/json' -d '{\"rfid_uid\":\"UNKNOWN9\",\"box_id\":\"A1\",\"timestamp\":\"__CMDSUB_OUTPUT__\"}')",
+      "Bash(curl -s http://localhost:5000/api/v1/health)"
+    ]
+  }
+}
